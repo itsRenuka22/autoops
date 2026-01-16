@@ -1,0 +1,307 @@
+{
+  "id": "db_pool_exhaustion",
+  "name": "Database Pool Exhaustion",
+  "description": "Connection pool approaching limit due to long-running queries",
+  "frames": [
+    {
+      "frame_number": 0,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.35, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 28, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 45, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 0, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Normal operation - 35% pool usage"
+    },
+    {
+      "frame_number": 1,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.38, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 30, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 52, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 2, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 1, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "First long-running query detected"
+    },
+    {
+      "frame_number": 2,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.42, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 33, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 65, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 5, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 2, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Pool usage climbing"
+    },
+    {
+      "frame_number": 3,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.48, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 38, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 85, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 12, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 3, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Approaching 50% - watch closely"
+    },
+    {
+      "frame_number": 4,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.55, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 44, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 110, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 25, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 4, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "55% usage - starting to queue"
+    },
+    {
+      "frame_number": 5,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.62, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 50, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 140, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 45, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 5, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "62% usage - should investigate"
+    },
+    {
+      "frame_number": 6,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.68, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 54, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 175, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 70, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 6, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "68% - noticeable wait times"
+    },
+    {
+      "frame_number": 7,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.74, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 59, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 210, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 95, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 7, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "74% - escalate recommended"
+    },
+    {
+      "frame_number": 8,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.80, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 64, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 260, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 130, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 8, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "high",
+      "hint": "80% threshold breached - HIGH"
+    },
+    {
+      "frame_number": 9,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.85, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 68, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 320, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 180, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 9, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "high",
+      "hint": "85% - services starting to suffer"
+    },
+    {
+      "frame_number": 10,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.88, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 70, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 380, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 240, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 10, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "high",
+      "hint": "88% - critical threshold approaching"
+    },
+    {
+      "frame_number": 11,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.92, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 74, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 450, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 320, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 12, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "92% - CRITICAL: Near exhaustion"
+    },
+    {
+      "frame_number": 12,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.95, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 76, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 520, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 450, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 14, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "95% - CRITICAL: Pool nearly full"
+    },
+    {
+      "frame_number": 13,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.94, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 75, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 480, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 400, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 12, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "Slight improvement - queries being killed?"
+    },
+    {
+      "frame_number": 14,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.90, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 72, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 420, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 300, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 9, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "90% - still critical but improving"
+    },
+    {
+      "frame_number": 15,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.84, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 67, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 350, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 200, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 6, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "high",
+      "hint": "84% - mitigation working"
+    },
+    {
+      "frame_number": 16,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.75, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 60, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 280, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 120, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 4, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "75% - recovering well"
+    },
+    {
+      "frame_number": 17,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.65, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 52, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 180, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 60, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 2, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "65% - significant recovery"
+    },
+    {
+      "frame_number": 18,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.52, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 42, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 110, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 20, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 1, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "52% - approaching normal"
+    },
+    {
+      "frame_number": 19,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.45, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 36, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 75, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 8, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 1, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "45% - good recovery"
+    },
+    {
+      "frame_number": 20,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.40, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 32, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 55, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 3, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "40% - near baseline"
+    },
+    {
+      "frame_number": 21,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.37, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 30, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 48, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 1, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "37% - normal operation"
+    },
+    {
+      "frame_number": 22,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.35, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 28, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 45, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 0, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "35% - baseline restored"
+    },
+    {
+      "frame_number": 23,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.34, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 27, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 44, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 0, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Incident resolved"
+    },
+    {
+      "frame_number": 24,
+      "signals": [
+        {"metric_name": "connection_pool_usage", "value": 0.33, "unit": "ratio", "labels": {"database": "primary-db"}},
+        {"metric_name": "active_connections", "value": 26, "unit": "count", "labels": {"database": "primary-db"}},
+        {"metric_name": "query_latency_avg", "value": 42, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "connection_wait_time", "value": 0, "unit": "ms", "labels": {"database": "primary-db"}},
+        {"metric_name": "long_running_queries", "value": 0, "unit": "count", "labels": {"database": "primary-db"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Normal operation confirmed"
+    }
+  ]
+}

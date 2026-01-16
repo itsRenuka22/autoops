@@ -1,0 +1,247 @@
+{
+  "id": "payment_timeout",
+  "name": "Payment Service Timeout",
+  "description": "Payment service experiencing increasing latency leading to timeouts",
+  "frames": [
+    {
+      "frame_number": 0,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 120, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 72, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.01, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 1000, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Normal operation - baseline metrics"
+    },
+    {
+      "frame_number": 1,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 180, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 95, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.012, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 980, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Slight latency increase - monitoring"
+    },
+    {
+      "frame_number": 2,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 350, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 180, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.02, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 950, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Latency trending up - potential issue developing"
+    },
+    {
+      "frame_number": 3,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 520, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 280, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.035, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 920, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "Latency exceeding thresholds - errors increasing"
+    },
+    {
+      "frame_number": 4,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 750, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 400, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.05, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 880, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "5% error rate - needs attention"
+    },
+    {
+      "frame_number": 5,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 950, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 520, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.065, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 840, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "Approaching 1 second latency - serious degradation"
+    },
+    {
+      "frame_number": 6,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1100, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 650, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.08, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 800, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "Over 1 second p99 - timeouts starting"
+    },
+    {
+      "frame_number": 7,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1350, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 780, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.095, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 750, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "Nearly 10% error rate - consider circuit breaker"
+    },
+    {
+      "frame_number": 8,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1600, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 920, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.11, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 700, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "11% error rate - significant impact on users"
+    },
+    {
+      "frame_number": 9,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1850, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 1050, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.125, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 650, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 1, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "Circuit breaker tripped - system protecting itself"
+    },
+    {
+      "frame_number": 10,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 2100, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 1200, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.14, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 600, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 1, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "14% error rate - critical impact"
+    },
+    {
+      "frame_number": 11,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 2300, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 1350, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.15, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 580, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 1, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "15% error rate - peak of incident"
+    },
+    {
+      "frame_number": 12,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 2200, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 1280, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.13, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 600, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 1, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "critical",
+      "hint": "Slight improvement - mitigation may be working"
+    },
+    {
+      "frame_number": 13,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1800, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 1000, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.10, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 650, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 1, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "Recovering - 10% error rate, latency decreasing"
+    },
+    {
+      "frame_number": 14,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 1400, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 750, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.07, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 720, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "high",
+      "hint": "Circuit breaker reset - continuing recovery"
+    },
+    {
+      "frame_number": 15,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 900, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 480, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.04, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 800, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "medium",
+      "hint": "Good recovery - under 1 second, 4% errors"
+    },
+    {
+      "frame_number": 16,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 550, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 280, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.025, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 880, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Nearly recovered - acceptable latency"
+    },
+    {
+      "frame_number": 17,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 320, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 160, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.015, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 940, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Good state - near normal operation"
+    },
+    {
+      "frame_number": 18,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 180, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 95, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.01, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 980, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Recovered - back to baseline"
+    },
+    {
+      "frame_number": 19,
+      "signals": [
+        {"metric_name": "latency_p99", "value": 125, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "latency_p50", "value": 70, "unit": "ms", "labels": {"service": "payment-service"}},
+        {"metric_name": "error_rate", "value": 0.008, "unit": "ratio", "labels": {"service": "payment-service", "error_type": "timeout"}},
+        {"metric_name": "request_rate", "value": 1000, "unit": "req/s", "labels": {"service": "payment-service"}},
+        {"metric_name": "circuit_breaker_state", "value": 0, "unit": "boolean", "labels": {"service": "payment-service"}}
+      ],
+      "expected_severity": "low",
+      "hint": "Incident resolved - normal operation"
+    }
+  ]
+}
