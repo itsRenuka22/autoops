@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     # Database
     DATABASE_PATH: Path = Path("./data/autoops.db")
 
-    # Claude API
-    ANTHROPIC_API_KEY: str = ""
-    CLAUDE_MODEL: str = "claude-sonnet-4-20250514"
+    # Google Gemini API
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-1.5-pro"
 
     # Orchestration
     MAX_ACTIONS_PER_CYCLE: int = 3

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoOps Dashboard</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+            background: #0a0e27; 
+            color: #fff; 
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+        }
+        
+        .header h1 { 
+            font-size: 2.5em; 
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p { 
+            font-size: 1.2em; 
+            opacity: 0.9;
+        }
+        
+        #last-update { 
+            margin-top: 10px; 
+            font-size: 0.9em; 
+            opacity: 0.8;
+        }
+        
+        .dashboard-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 20px; 
+            margin-bottom: 20px; 
+        }
+        
+        .card { 
+            background: #1a1f3a; 
+            border-radius: 12px; 
+            padding: 24px; 
+            border: 1px solid #2a2f4a; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+        
+        .card h3 { 
+            margin-bottom: 15px; 
+            color: #4a9eff; 
+            font-size: 1.3em;
+            border-bottom: 2px solid #2a2f4a;
+            padding-bottom: 10px;
+        }
+        
+        .timeline { 
+            grid-column: 1 / -1; 
+            max-height: 600px; 
+            overflow-y: auto; 
+            padding: 16px;
+        }
+        
+        .timeline::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .timeline::-webkit-scrollbar-track {
+            background: #1a1f3a;
+            border-radius: 4px;
+        }
+        
+        .timeline::-webkit-scrollbar-thumb {
+            background: #4a9eff;
+            border-radius: 4px;
+        }
+        
+        .timeline::-webkit-scrollbar-thumb:hover {
+            background: #5ab0ff;
+        }
+        
+        .timeline-event { 
+            padding: 16px; 
+            margin: 8px 0; 
+            background: #252940; 
+            border-left: 4px solid #4a9eff; 
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .timeline-event:hover {
+            background: #2d3148;
+        }
+        
+        .event-type { 
+            font-weight: bold; 
+            color: #4a9eff; 
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .event-content {
+            margin: 8px 0;
+            color: #e0e0e0;
+        }
+        
+        .event-reasoning {
+            font-size: 0.9em; 
+            color: #aaa; 
+            margin-top: 8px;
+            font-style: italic;
+            padding-left: 12px;
+            border-left: 2px solid #4a9eff;
+        }
+        
+        .event-meta {
+            font-size: 0.8em; 
+            color: #666; 
+            margin-top: 8px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .severity-critical { color: #ff4444; font-weight: bold; }
+        .severity-high { color: #ff8844; font-weight: bold; }
+        .severity-medium { color: #ffaa44; font-weight: bold; }
+        .severity-low { color: #44ff44; font-weight: bold; }
+        
+        .metrics { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); 
+            gap: 12px; 
+            margin-top: 15px;
+        }
+        
+        .metric { 
+            text-align: center; 
+            padding: 12px; 
+            background: #252940; 
+            border-radius: 8px;
+            border: 1px solid #2a2f4a;
+        }
+        
+        .metric-label {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value { 
+            font-size: 1.8em; 
+            font-weight: bold; 
+            color: #4a9eff; 
+        }
+        
+        .metric-unit {
+            font-size: 0.7em;
+            color: #888;
+            margin-left: 4px;
+        }
+        
+        .status-badge { 
+            display: inline-block; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-size: 0.85em; 
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-active { background: #ff4444; color: #fff; }
+        .status-mitigating { background: #ff8844; color: #fff; }
+        .status-resolved { background: #44ff44; color: #000; }
+        
+        .info-item {
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2f4a;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 1.1em;
+            color: #fff;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #4a9eff;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #ff4444;
+            background: #2a1f1f;
+            border-radius: 8px;
+            border: 1px solid #ff4444;
+        }
+        
+        .action-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #4a9eff;
+            color: #fff;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #252940;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a9eff, #5ab0ff);
+            transition: width 0.3s;
+        }
+        
+        .scenario-controls {
+            margin-top: 20px;
+            padding: 16px;
+            background: #252940;
+            border-radius: 8px;
+            border: 1px solid #2a2f4a;
+        }
+        
+        .scenario-controls h4 {
+            margin-bottom: 12px;
+            color: #4a9eff;
+        }
+        
+        .scenario-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .scenario-btn {
+            padding: 10px 20px;
+            background: #4a9eff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+        
+        .scenario-btn:hover {
+            background: #5ab0ff;
+        }
+        
+        .scenario-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: #252940;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #2a2f4a;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4a9eff;
+            margin: 8px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: #aaa;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AutoOps Dashboard</h1>
+            <p>Autonomous Incident Response System</p>
+            <div id="last-update">Last updated: Never</div>
+        </div>
+
+        <!-- Incident Overview Cards -->
+        <div class="dashboard-grid">
+            <!-- Active Incident Card -->
+            <div class="card">
+                <h3>📊 Active Incident</h3>
+                <div id="incident-info">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Intelligence Summary Card -->
+            <div class="card">
+                <h3>🧠 Intelligence Summary</h3>
+                <div id="intelligence-info">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- System Health Card -->
+            <div class="card">
+                <h3>💚 System Health</h3>
+                <div id="health-info">
+                    <div class="loading">Checking...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Card -->
+        <div class="card timeline">
+            <h3>📜 Timeline (Auto-scrolling)</h3>
+            <div id="timeline-events">
+                <div class="loading">Waiting for events...</div>
+            </div>
+        </div>
+
+        <!-- Scenario Controls -->
+        <div class="card">
+            <div class="scenario-controls">
+                <h4>🎮 Scenario Controls</h4>
+                <div class="scenario-buttons">
+                    <button class="scenario-btn" onclick="startScenario('payment_timeout')">
+                        Start Payment Timeout
+                    </button>
+                    <button class="scenario-btn" onclick="startScenario('db_pool_exhaustion')">
+                        Start DB Pool Exhaustion
+                    </button>
+                    <button class="scenario-btn" onclick="startScenario('rate_limit_breach')">
+                        Start Rate Limit Breach
+                    </button>
+                </div>
+                <div id="scenario-status" style="margin-top: 12px; color: #aaa; font-size: 0.9em;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const TELEMETRY_BASE = 'http://localhost:8001';
+        let isScrolledToBottom = true;
+        let timelineContainer = null;
+        let updateInterval = null;
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            timelineContainer = document.getElementById('timeline-events');
+            
+            // Initial load
+            updateDashboard();
+            
+            // Set up auto-refresh
+            updateInterval = setInterval(updateDashboard, 2000); // Poll every 2 seconds
+            
+            // Check scroll position for auto-scroll
+            if (timelineContainer) {
+                timelineContainer.addEventListener('scroll', () => {
+                    const container = timelineContainer;
+                    isScrolledToBottom = 
+                        container.scrollHeight - container.scrollTop <= container.clientHeight + 50;
+                });
+            }
+        });
+
+        async function updateDashboard() {
+            try {
+                // Fetch dashboard data
+                const response = await fetch(`${API_BASE}/dashboard`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+
+                updateIncidentInfo(data.active_incident);
+                updateIntelligence(data.intelligence);
+                updateHealth(data);
+                updateTimeline(data.timeline || []);
+
+                document.getElementById('last-update').textContent = 
+                    `Last updated: ${new Date().toLocaleTimeString()}`;
+            } catch (error) {
+                console.error('Dashboard update failed:', error);
+                showError('Dashboard', error.message);
+            }
+        }
+
+        function updateIncidentInfo(incident) {
+            const el = document.getElementById('incident-info');
+            if (!incident) {
+                el.innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">No active incident</div>
+                    </div>
+                    <div style="margin-top: 15px; color: #aaa; font-size: 0.9em;">
+                        Start a scenario to see the system in action!
+                    </div>
+                `;
+                return;
+            }
+
+            const severityClass = `severity-${incident.severity}`;
+            el.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Service</div>
+                    <div class="info-value">${incident.service}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Status</div>
+                    <div class="info-value">
+                        <span class="status-badge status-${incident.status}">${incident.status.toUpperCase()}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Severity</div>
+                    <div class="info-value">
+                        <span class="${severityClass}">${incident.severity.toUpperCase()}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Created</div>
+                    <div class="info-value" style="font-size: 0.9em;">${new Date(incident.created_at).toLocaleString()}</div>
+                </div>
+                ${incident.resolved_at ? `
+                <div class="info-item">
+                    <div class="info-label">Resolved</div>
+                    <div class="info-value" style="font-size: 0.9em;">${new Date(incident.resolved_at).toLocaleString()}</div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        function updateIntelligence(intel) {
+            const el = document.getElementById('intelligence-info');
+            if (!intel || !intel.top_actions || intel.top_actions.length === 0) {
+                el.innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">No learning data yet</div>
+                    </div>
+                    <div style="margin-top: 15px; color: #aaa; font-size: 0.9em;">
+                        The system will learn as it takes actions!
+                    </div>
+                `;
+                return;
+            }
+
+            const topActions = intel.top_actions.slice(0, 3);
+            el.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Patterns Learned</div>
+                    <div class="info-value">${intel.total_learned_patterns || 0}</div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="info-label">Top Actions</div>
+                    ${topActions.map(a => `
+                        <div style="margin: 8px 0; padding: 8px; background: #252940; border-radius: 6px;">
+                            <div style="font-weight: bold; color: #4a9eff;">${a.action}</div>
+                            <div style="font-size: 0.85em; color: #aaa;">
+                                Success: ${(a.success_rate * 100).toFixed(1)}% | 
+                                Attempts: ${a.attempts}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function updateHealth(data) {
+            const el = document.getElementById('health-info');
+            const hasIncident = data.active_incident !== null;
+            const hasTelemetry = data.latest_telemetry !== null;
+
+            el.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Backend</div>
+                    <div class="info-value" style="color: #44ff44;">✓ Running</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Telemetry</div>
+                    <div class="info-value" style="color: ${hasTelemetry ? '#44ff44' : '#ff8844'};">
+                        ${hasTelemetry ? '✓ Connected' : '✗ Disconnected'}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Active Incident</div>
+                    <div class="info-value">${hasIncident ? 'Yes' : 'None'}</div>
+                </div>
+                ${hasTelemetry && data.latest_telemetry ? `
+                <div class="info-item">
+                    <div class="info-label">Latest Frame</div>
+                    <div class="info-value" style="font-size: 0.9em;">
+                        Frame #${data.latest_telemetry.frame_number}
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        function updateTimeline(events) {
+            if (!timelineContainer) return;
+            
+            if (!events || events.length === 0) {
+                timelineContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #aaa;">
+                        <p>No events yet</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Start a scenario to see the timeline!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Check if user scrolled up (disable auto-scroll)
+            if (timelineContainer) {
+                isScrolledToBottom = 
+                    timelineContainer.scrollHeight - timelineContainer.scrollTop <= timelineContainer.clientHeight + 50;
+            }
+
+            const eventColors = {
+                'telemetry': '#74b9ff',
+                'analysis': '#a29bfe',
+                'decision': '#fd79a8',
+                'action': '#00b894',
+                'outcome': '#fdcb6e',
+                'status_change': '#e17055',
+                'severity_change': '#d63031'
+            };
+
+            const html = events.map(event => {
+                const color = eventColors[event.event_type] || '#95a5a6';
+                return `
+                    <div class="timeline-event" style="border-left-color: ${color};">
+                        <div class="event-type" style="color: ${color};">
+                            ${event.event_type.toUpperCase()}
+                        </div>
+                        <div class="event-content">${escapeHtml(event.content)}</div>
+                        ${event.reasoning ? `
+                            <div class="event-reasoning">💭 ${escapeHtml(event.reasoning)}</div>
+                        ` : ''}
+                        ${event.action_taken ? `
+                            <div>
+                                <span class="action-badge">Action: ${event.action_taken}</span>
+                            </div>
+                        ` : ''}
+                        <div class="event-meta">
+                            <span>🕐 ${new Date(event.timestamp).toLocaleString()}</span>
+                            ${event.confidence !== null && event.confidence !== undefined ? `
+                                <span>
+                                    🎯 Confidence: ${(event.confidence * 100).toFixed(0)}%
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: ${event.confidence * 100}%"></div>
+                                    </div>
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            timelineContainer.innerHTML = html;
+
+            // Auto-scroll if user was at bottom
+            if (isScrolledToBottom && timelineContainer) {
+                setTimeout(() => {
+                    timelineContainer.scrollTop = timelineContainer.scrollHeight;
+                }, 100);
+            }
+        }
+
+        async function startScenario(scenarioId) {
+            const statusEl = document.getElementById('scenario-status');
+            statusEl.textContent = `Starting ${scenarioId}...`;
+            statusEl.style.color = '#4a9eff';
+
+            try {
+                const response = await fetch(`${TELEMETRY_BASE}/scenarios/${scenarioId}/start`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                statusEl.textContent = `✓ Scenario started! Instance: ${data.instance_id}`;
+                statusEl.style.color = '#44ff44';
+                
+                // Refresh dashboard after a moment
+                setTimeout(updateDashboard, 1000);
+            } catch (error) {
+                statusEl.textContent = `✗ Failed to start scenario: ${error.message}`;
+                statusEl.style.color = '#ff4444';
+            }
+        }
+
+        function showError(component, message) {
+            const el = document.getElementById(`${component.toLowerCase().replace(' ', '-')}-info`);
+            if (el) {
+                el.innerHTML = `
+                    <div class="error">
+                        <strong>Error:</strong> ${escapeHtml(message)}
+                    </div>
+                `;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+    </script>
+</body>
+</html>
+

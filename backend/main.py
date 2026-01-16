@@ -6,6 +6,9 @@ from datetime import datetime
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from backend.config import settings
 from backend.database import db
@@ -269,6 +272,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Serve frontend dashboard
+FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+if FRONTEND_DIR.exists():
+    @app.get("/")
+    async def serve_dashboard():
+        """Serve the dashboard HTML."""
+        index_path = FRONTEND_DIR / "index.html"
+        if index_path.exists():
+            return FileResponse(str(index_path))
+        return {"message": "Dashboard not found. Please ensure frontend/index.html exists."}
 
 
 # Health check endpoint

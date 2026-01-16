@@ -1,9 +1,9 @@
-"""Claude agent integration using Anthropic SDK."""
+"""Google Gemini agent integration."""
 import json
 import logging
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-import anthropic
+import google.generativeai as genai
 
 from backend.config import settings
 from backend.schemas import (
@@ -13,6 +13,8 @@ from backend.schemas import (
 
 logger = logging.getLogger(__name__)
 
+# Configure Gemini API
+genai.configure(api_key=settings.GEMINI_API_KEY)
 
 # System prompts for agents
 ANALYZER_SYSTEM_PROMPT = """You are an incident analysis agent for AutoOps, an autonomous incident response system.
@@ -68,11 +70,13 @@ Return ONLY valid JSON, no explanation or markdown."""
 
 
 class AnalyzerAgent:
-    """Agent that analyzes telemetry data using Claude."""
+    """Agent that analyzes telemetry data using Google Gemini."""
 
     def __init__(self):
-        self.client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-        self.model = settings.CLAUDE_MODEL
+        self.model = genai.GenerativeModel(
+            model_name=settings.GEMINI_MODEL,
+            system_instruction=ANALYZER_SYSTEM_PROMPT
+        )
 
     @retry(
         stop=stop_after_attempt(3),
@@ -106,30 +110,28 @@ Telemetry Signals:
 Provide your analysis as JSON."""
 
         try:
-            # Use sync client in async context (anthropic handles this)
-            message = self.client.messages.create(
-                model=self.model,
-                max_tokens=500,
-                system=ANALYZER_SYSTEM_PROMPT,
-                messages=[
-                    {"role": "user", "content": prompt}
-                ]
+            # Gemini API call (sync, but we're in async context)
+            import asyncio
+            loop = asyncio.get_event_loop()
+            response = await loop.run_in_executor(
+                None,
+                lambda: self.model.generate_content(
+                    prompt,
+                    generation_config=genai.types.GenerationConfig(
+                        max_output_tokens=500,
+                        temperature=0.3
+                    )
+                )
             )
 
             # Extract text content
-            response_text = ""
-            for block in message.content:
-                if hasattr(block, 'text'):
-                    response_text += block.text
+            response_text = response.text
 
             # Parse JSON response
             return self._parse_analysis_response(response_text)
 
-        except anthropic.APIError as e:
-            logger.error(f"Anthropic API error: {e}")
-            raise
         except Exception as e:
-            logger.error(f"Analysis failed: {e}")
+            logger.error(f"Gemini API error: {e}")
             # Return conservative fallback
             return AnalysisResult(
                 severity=Severity.MEDIUM,
@@ -139,10 +141,10 @@ Provide your analysis as JSON."""
             )
 
     def _parse_analysis_response(self, response_text: str) -> AnalysisResult:
-        """Parse Claude's response into AnalysisResult.
+        """Parse Gemini's response into AnalysisResult.
 
         Args:
-            response_text: Raw text from Claude
+            response_text: Raw text from Gemini
 
         Returns:
             Parsed AnalysisResult
@@ -200,11 +202,13 @@ Provide your analysis as JSON."""
 
 
 class DecisionAgent:
-    """Agent that decides which action to take using Claude."""
+    """Agent that decides which action to take using Google Gemini."""
 
     def __init__(self):
-        self.client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-        self.model = settings.CLAUDE_MODEL
+        self.model = genai.GenerativeModel(
+            model_name=settings.GEMINI_MODEL,
+            system_instruction=DECISION_SYSTEM_PROMPT
+        )
 
     @retry(
         stop=stop_after_attempt(3),
@@ -250,28 +254,26 @@ RECENTLY TAKEN ACTIONS (avoid repeating): {recent_actions if recent_actions else
 Choose the single best action to take right now. Return as JSON."""
 
         try:
-            message = self.client.messages.create(
-                model=self.model,
-                max_tokens=300,
-                system=DECISION_SYSTEM_PROMPT,
-                messages=[
-                    {"role": "user", "content": prompt}
-                ]
+            import asyncio
+            loop = asyncio.get_event_loop()
+            response = await loop.run_in_executor(
+                None,
+                lambda: self.model.generate_content(
+                    prompt,
+                    generation_config=genai.types.GenerationConfig(
+                        max_output_tokens=300,
+                        temperature=0.3
+                    )
+                )
             )
 
             # Extract text content
-            response_text = ""
-            for block in message.content:
-                if hasattr(block, 'text'):
-                    response_text += block.text
+            response_text = response.text
 
             return self._parse_decision_response(response_text, analysis)
 
-        except anthropic.APIError as e:
-            logger.error(f"Anthropic API error: {e}")
-            raise
         except Exception as e:
-            logger.error(f"Decision failed: {e}")
+            logger.error(f"Gemini API error: {e}")
             # Return fallback based on analysis
             fallback_action = analysis.recommended_actions[0] if analysis.recommended_actions else ActionType.WAIT
             return DecisionResult(
@@ -286,10 +288,10 @@ Choose the single best action to take right now. Return as JSON."""
         response_text: str,
         analysis: AnalysisResult
     ) -> DecisionResult:
-        """Parse Claude's response into DecisionResult.
+        """Parse Gemini's response into DecisionResult.
 
         Args:
-            response_text: Raw text from Claude
+            response_text: Raw text from Gemini
             analysis: The analysis for fallback
 
         Returns:

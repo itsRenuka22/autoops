@@ -71,13 +71,16 @@ def run_decision_agent_task(
         analysis_dict: The analysis result as a dict
         action_scores_dict: Action scores as a dict
         recent_actions: List of recent action names
-        api_key: Anthropic API key
-        model: Claude model to use
+        api_key: Gemini API key
+        model: Gemini model to use
 
     Returns:
         Decision result as a dict
     """
-    import anthropic
+    import google.generativeai as genai
+
+    # Configure Gemini
+    genai.configure(api_key=api_key)
 
     # System prompt for decision agent
     DECISION_SYSTEM_PROMPT = """You are an incident decision agent for AutoOps.
@@ -115,19 +118,18 @@ RECENTLY TAKEN ACTIONS (avoid repeating): {recent_actions if recent_actions else
 Choose the single best action to take right now. Return as JSON."""
 
     try:
-        client = anthropic.Anthropic(api_key=api_key)
-        message = client.messages.create(
-            model=model,
-            max_tokens=300,
-            system=DECISION_SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": prompt}]
+        gemini_model = genai.GenerativeModel(
+            model_name=model,
+            system_instruction=DECISION_SYSTEM_PROMPT
         )
-
-        # Extract response
-        response_text = ""
-        for block in message.content:
-            if hasattr(block, 'text'):
-                response_text += block.text
+        response = gemini_model.generate_content(
+            prompt,
+            generation_config=genai.types.GenerationConfig(
+                max_output_tokens=300,
+                temperature=0.3
+            )
+        )
+        response_text = response.text
 
         # Parse JSON
         text = response_text.strip()
@@ -160,13 +162,16 @@ def run_analyzer_task(
 
     Args:
         frame_dict: The telemetry frame as a dict
-        api_key: Anthropic API key
-        model: Claude model to use
+        api_key: Gemini API key
+        model: Gemini model to use
 
     Returns:
         Analysis result as a dict
     """
-    import anthropic
+    import google.generativeai as genai
+
+    # Configure Gemini
+    genai.configure(api_key=api_key)
 
     ANALYZER_SYSTEM_PROMPT = """You are an incident analysis agent for AutoOps.
 Analyze telemetry signals and provide a structured assessment.
@@ -197,18 +202,18 @@ Telemetry Signals:
 Provide your analysis as JSON."""
 
     try:
-        client = anthropic.Anthropic(api_key=api_key)
-        message = client.messages.create(
-            model=model,
-            max_tokens=500,
-            system=ANALYZER_SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": prompt}]
+        gemini_model = genai.GenerativeModel(
+            model_name=model,
+            system_instruction=ANALYZER_SYSTEM_PROMPT
         )
-
-        response_text = ""
-        for block in message.content:
-            if hasattr(block, 'text'):
-                response_text += block.text
+        response = gemini_model.generate_content(
+            prompt,
+            generation_config=genai.types.GenerationConfig(
+                max_output_tokens=500,
+                temperature=0.3
+            )
+        )
+        response_text = response.text
 
         text = response_text.strip()
         if "```json" in text:
@@ -267,10 +272,11 @@ class RayAgentRunner:
         # Submit task and wait for result
         future = run_analyzer_task.remote(
             frame_dict=frame_dict,
-            api_key=settings.ANTHROPIC_API_KEY,
-            model=settings.CLAUDE_MODEL
+            api_key=settings.GEMINI_API_KEY,
+            model=settings.GEMINI_MODEL
         )
-        return await asyncio.wrap_future(future.future())
+        result = ray.get(future)
+        return result
 
     async def run_decision(
         self,
@@ -298,10 +304,11 @@ class RayAgentRunner:
             analysis_dict=analysis_dict,
             action_scores_dict=action_scores_dict,
             recent_actions=recent_actions,
-            api_key=settings.ANTHROPIC_API_KEY,
-            model=settings.CLAUDE_MODEL
+            api_key=settings.GEMINI_API_KEY,
+            model=settings.GEMINI_MODEL
         )
-        return await asyncio.wrap_future(future.future())
+        result = ray.get(future)
+        return result
 
     def shutdown(self):
         """Shutdown Ray connection."""
